@@ -1,0 +1,23 @@
+import shap
+# Here data is your training data which is background data
+# model output is probability
+explainer = shap.TreeExplainer(model = model_name, data = X_train_transformed, model_output='probability')
+
+# This will give you Base value
+explainer.expected_value
+
+# Run SHAP on deployment data
+# train columns is to align same columns for model to run
+train_columns = X_train_transformed.columns
+shap_values = shap_explainer(X_open_transformed[train_columns])
+print(shap_values)  # This will give base value, shap contribution for each row and each feature in 2D array, and actual feature values
+
+# Convert shap values to positive and take mean to get SHAP mean at global level
+shap_values.abs.mean(axis=0)
+
+# Or you can use this plot to get same values
+shap.plots.bar(shap_values)
+
+# This tells how each feature is distributed in terms of variance and how it contibutes like high or low. 
+# If it is red(High) on increasing then as feature value increases it contriutes positively 
+shap.plots.beeswarm(shap_values)
