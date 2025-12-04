@@ -3,6 +3,7 @@ import shap
 # model output is probability
 explainer = shap.TreeExplainer(model = model_name, data = X_train_transformed, model_output='probability')
 
+# BASE VALUE
 # This will give you Base value
 explainer.expected_value
 
@@ -12,9 +13,20 @@ train_columns = X_train_transformed.columns
 shap_values = shap_explainer(X_open_transformed[train_columns])
 print(shap_values)  # This will give base value, shap contribution for each row and each feature in 2D array, and actual feature values
 
+### VERIFY SHAP OUTPUT AND PREDICTIONS
+# Predict the output
+y_open_prob = tuned_xgb_final.predict_proba(X_open_transformed[train_columns])[:, 1]
+# Check 11th row
+y_open_prob[11]
+# This will equal (base value + sum of shap contributions of 11th row features)
+shap_values.values[11].sum() + shap_values.base_values[0]
+# This proves that shap contirbutions + base value = prediction for that row
+
+# GLOBAL PLOTS
 # Convert shap values to positive and take mean to get SHAP mean at global level
 shap_values.abs.mean(axis=0)
 
+# PLOTS
 # Or you can use this plot to get same values
 shap.plots.bar(shap_values)
 
